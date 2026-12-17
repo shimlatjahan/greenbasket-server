@@ -6,6 +6,7 @@ import { env } from './config/env.ts';
 import { connectDB } from './config/db.ts';
 import { auth } from './lib/auth.ts';
 import apiRoutes from './routes/index.ts';
+import { notFoundHandler, globalErrorHandler } from './middlewares/error.middleware.ts';
 
 const app = express();
 
@@ -29,6 +30,10 @@ app.get('/', (_req, res) => {
 });
 
 app.use('/api/v1', apiRoutes);
+
+// 404 ও Global Error Handler (অবশ্যই সব রাউটের শেষে থাকবে)
+app.use(notFoundHandler);
+app.use(globalErrorHandler);
 
 const startServer = async () => {
   await connectDB();
