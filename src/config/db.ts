@@ -9,13 +9,24 @@ if (!env.MONGODB_URI) {
 export const mongoClient = new MongoClient(env.MONGODB_URI);
 export const mongoDb = mongoClient.db();
 
+let connectPromise: Promise<void> | null = null;
+
 export const connectDB = async (): Promise<void> => {
-  try {
-    await mongoClient.connect();
-    await mongoose.connect(env.MONGODB_URI);
-    console.log('✅ MongoDB connected successfully');
-  } catch (error) {
-    console.error('❌ MongoDB connection failed:', error);
-    process.exit(1);
+  if (!connectPromise) {
+    connectPromise = (async () => {
+      try {
+        await mongoClient.connect();
+        if (mongoose.connection.readyState === 0) {
+          await mongoose.connect(env.MONGODB_URI);
+        }
+        console.log('MongoDB connected successfully');
+      } catch (error) {
+        connectPromise = null;
+        console.error('MongoDB connection failed:', error);
+        throw error;
+      }
+    })();
   }
+
+  return connectPromise;
 };

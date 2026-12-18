@@ -25,6 +25,20 @@ app.use(
   })
 );
 
+// Ensure database is connected before auth and API routes (required for serverless)
+app.use(async (req, _res, next) => {
+  if (req.method === 'OPTIONS' || req.path === '/' || req.path === '/health') {
+    next();
+    return;
+  }
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 // Mount Better Auth handler before express.json()
 app.all('/api/auth/*splat', toNodeHandler(auth));
 
@@ -52,10 +66,18 @@ app.use(notFoundHandler);
 app.use(globalErrorHandler);
 
 const startServer = async () => {
-  await connectDB();
-  app.listen(env.PORT, () => {
-    console.log(`Server running at http://localhost:${env.PORT}`);
-  });
+  try {
+    await connectDB();
+    app.listen(env.PORT, () => {
+      console.log(`Server running at http://localhost:${env.PORT}`);
+    });
+  } catch {
+    process.exit(1);
+  }
 };
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+export default app;
