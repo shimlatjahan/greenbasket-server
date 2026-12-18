@@ -87,7 +87,7 @@ export const getAdminStats = async (_req: Request, res: Response): Promise<void>
         },
         {
           $group: {
-            _id: { $dateToString: { format: '\%Y-\%m', date: '$createdAt' } },
+            _id: { $dateToString: { format: '%Y-%m', date: '$createdAt' } },
             revenue: { $sum: '$totalAmount' },
             orders: { $sum: 1 }, }, }, {$sort: { _id: 1 } },
       ]),
@@ -218,6 +218,49 @@ export const getManagerStats = async (req: Request, res: Response): Promise<void
     ]);
 
     const revRow = storeRevenueRows[0];
+    const [stockRow] = await Product.aggregate<{
+      _id: null;
+      availableProducts: number;
+      lowStockCount: number;
+      outOfStockProducts: number;
+    }>([
+      { $match: { storeId } },
+      {
+        $group: {
+          _id: null,
+          availableProducts: {
+            $sum: {
+              $cond: [{ $and: [{ $eq: ['$isActive', true] }, { $gt: ['$stock', 0] }] }, 1, 0],
+            },
+          },
+          lowStockCount: {
+            $sum: {
+              $cond: [
+                {
+                  $and: [
+                    { $eq: ['$isActive', true] },
+                    { $gt: ['$stock', 0] },
+                    { $lte: ['$stock', 10] },
+                  ],
+                },
+                1,
+                0,
+              ],
+            },
+          },
+          outOfStockProducts: {
+            $sum: { $cond: [{ $lte: ['$stock', 0] }, 1, 0] },
+          },
+        },
+      },
+    ]);
+    const stockStatsRows = stockRow || {
+      availableProducts: 0,
+      lowStockCount: 0,
+      outOfStockProducts: 0,
+    };
+    const pendingOrders = statusRows.find((r) => r._id === 'pending')?.count ?? 0;
+    const completedOrders = statusRows.find((r) => r._id === 'delivered')?.count ?? 0;
 
     res.json({
       success: true,
@@ -226,7 +269,12 @@ export const getManagerStats = async (req: Request, res: Response): Promise<void
         overview: {
           totalProducts,
           activeProducts,
+          availableProducts: stockStatsRows.availableProducts,
+          lowStockCount: stockStatsRows.lowStockCount,
+          outOfStockProducts: stockStatsRows.outOfStockProducts,
           totalOrders,
+          pendingOrders,
+          completedOrders,
           storeRevenue: revRow ? revRow.revenue : 0,
           unitsSold: revRow ? revRow.unitsSold : 0,
         },
