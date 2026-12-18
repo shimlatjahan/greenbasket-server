@@ -185,7 +185,7 @@ const sampleProducts = [
     unit: '1 L',
     stock: 55,
     categorySlug: 'spices-oil',
-    images: ['https://live.staticflickr.com/5567/14538243058_6575dfd449_b.jpg'],
+    images: ['https://media.istockphoto.com/id/483924118/photo/mustard-oil-cake-with-flower.jpg?s=1024x1024&w=is&k=20&c=-cD1jh5HKJ5VHCZqoWBjHzXtOpeuJJTWsxA9kmtc6a0='],
     tags: ['oil', 'mustard', 'shorisha', 'cooking'],
     isOrganic: true,
     isFeatured: true,
