@@ -73,7 +73,11 @@ export const createOrder = async (req: Request, res: Response): Promise<void> =>
     }
 
     const paymentMethod: PaymentMethod =
-      body.paymentMethod === 'sslcommerz' ? 'sslcommerz' : 'cod';
+  body.paymentMethod === 'stripe'
+    ? 'stripe'
+    : body.paymentMethod === 'sslcommerz'
+      ? 'sslcommerz'
+      : 'cod';
 
     let requestedItems: Array<{ productId: string; quantity: number }> = [];
     let usedCart = false;

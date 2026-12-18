@@ -26,6 +26,7 @@
     "mongodb": "^7.10.1",
     "mongoose": "^9.13.6",
     "sslcommerz-lts": "^1.2.0",
+    "stripe": "^23.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

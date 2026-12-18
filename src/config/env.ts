@@ -17,6 +17,8 @@ export const env = {
   SSLCOMMERZ_STORE_ID: process.env.SSLCOMMERZ_STORE_ID || '',
   SSLCOMMERZ_STORE_PASS: process.env.SSLCOMMERZ_STORE_PASS || '',
   SSLCOMMERZ_IS_LIVE: process.env.SSLCOMMERZ_IS_LIVE === 'true',
+  STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY || '',
+  STRIPE_BDT_TO_USD_RATE: Number(process.env.STRIPE_BDT_TO_USD_RATE) || 120,
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
   GEMINI_API_MODEL: process.env.GEMINI_API_MODEL || 'gemini-2.5-flash',
 };

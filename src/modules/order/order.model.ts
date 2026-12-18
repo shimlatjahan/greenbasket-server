@@ -1,7 +1,7 @@
 import mongoose, { Schema } from 'mongoose';
 import type { Document, Types } from 'mongoose';
 
-export type PaymentMethod = 'cod' | 'sslcommerz';
+export type PaymentMethod = 'cod' | 'sslcommerz' | 'stripe';
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunded';
 export type OrderStatus =
   | 'pending'
@@ -94,7 +94,7 @@ const orderSchema = new Schema<IOrder>(
     totalAmount: { type: Number, required: true, min: 0 },
     paymentMethod: {
       type: String,
-      enum: ['cod', 'sslcommerz'],
+     enum: ['cod', 'sslcommerz', 'stripe'],
       required: true,
       default: 'cod',
     },

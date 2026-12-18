@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import {
+  createStripeCheckoutSession,
+  verifyStripeSession,
   initSslCommerzPayment,
   handleSslSuccess,
   handleSslFail,
@@ -10,6 +12,9 @@ import {
 import { protect } from '../../middlewares/auth.middleware.ts';
 
 const router = Router();
+
+router.post('/stripe/create-session', protect, createStripeCheckoutSession);
+router.post('/stripe/verify', protect, verifyStripeSession);
 
 router.post('/sslcommerz/init', protect, initSslCommerzPayment);
 router.post('/sslcommerz/success', handleSslSuccess);
