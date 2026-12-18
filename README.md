@@ -1,92 +1,91 @@
-# greenbasket-server
+# GreenBasket Server – Smart Grocery Marketplace API
 
-Backend API server for **GreenBasket ? Smart Grocery Marketplace & Delivery System**.
+Backend REST API and authentication server for **GreenBasket**, built with Express, TypeScript, MongoDB/Mongoose, Better Auth, Stripe, and Google Gemini AI.
 
-## Purpose
+## Links
 
-Provides RESTful APIs, role-based authentication, online payment processing, MongoDB aggregation analytics, and a Gemini AI grocery assistant for customers, store managers, and administrators.
-
-## Live URL
-
-- **Production API:** _Replace with deployed server URL after deployment_
-- **Local Development:** `http://localhost:5000`
+- **Live API (Server):** `<UPDATE_WITH_RENDER_LIVE_URL>`
+- **Live Site (Client):** `<UPDATE_WITH_VERCEL_LIVE_URL>`
+- **Server Repository:** https://github.com/shimlatjahan/greenbasket-server
+- **Client Repository:** https://github.com/shimlatjahan/greenbasket-client
 
 ## Key Features
 
-- **Authentication & RBAC:** Better Auth with MongoDB adapter supporting `customer`, `manager`, and `admin` roles.
-- **Catalog & Stores:** Store, category, and product CRUD with search, filtering, and pagination.
-- **Cart & Orders:** Shopping cart sync, checkout order creation, cancellation, and order status updates.
-- **Payments:** Stripe Checkout integration and SSLCommerz v4 endpoints with callback/verification routes.
-- **Dashboard Analytics:** MongoDB aggregation pipelines for admin, manager (including stock breakdown), and customer stats, plus paginated admin transactions API (`GET /dashboard/admin/transactions`) with payment status filter.
-- **AI Grocery Assistant:** Google Gemini API endpoint with catalog-aware fallback and retry handling.
-- **Reviews:** Product rating and review endpoints.
+- **Authentication & RBAC:** Better Auth mounted at `/api/auth/*` with `@better-auth/mongo-adapter`, email/password auth, **Google OAuth** with `accountLinking`, role assignment hooks (prevents privilege escalation to `admin`), and production cross-origin cookie settings (`sameSite: 'none'`, `secure: true`).
+- **Store & Catalog Management:** Store profiles (including manager-scoped `/api/v1/stores/my-store`), categories CRUD, and product CRUD with search, filtering, and pagination.
+- **Orders & Payments:** Order lifecycle tracking, status updates, cancellation, and **Stripe** payment checkout integration (`sslcommerz-lts` also installed).
+- **Dashboard Analytics:** Dynamic MongoDB aggregation pipelines powering Admin, Store Manager, and Customer dashboards.
+- **AI Grocery Assistant:** Google Gemini integration on the backend with retry/fallback error handling so API keys are never exposed to the client.
+- **Validation & Security:** Zod validation, CORS configured with trusted origins, and all credentials stored strictly in environment variables.
 
-## Mounted Route Modules
+## API Overview
 
-Mounted under `/api/v1`:
+- **Auth Routes:** `/api/auth/*` (Email/Password, Google OAuth callback at `/api/auth/callback/google`, session management)
+- **REST API Base:** `/api/v1`
+  - Users & Store Manager status management
+  - Stores (including `/api/v1/stores/my-store`)
+  - Categories & Products
+  - Orders & Payment processing
+  - Dashboard aggregation statistics (Admin, Manager, Customer)
+  - Gemini AI Grocery Assistant endpoints
 
-- `/users` ? `userRoutes`
-- `/stores` ? `storeRoutes`
-- `/categories` ? `categoryRoutes`
-- `/products` ? `productRoutes`
-- `/cart` ? `cartRoutes`
-- `/orders` ? `orderRoutes`
-- `/payments` ? `paymentRoutes`
-- `/reviews` ? `reviewRoutes`
-- `/dashboard` ? `dashboardRoutes`
-- `/ai` ? `aiRoutes`
+## Tech Stack & npm Packages
 
-## Scripts
+### Dependencies
+- `express`, `cors`, `cookie-parser`, `dotenv`, `zod`
+- `mongodb`, `mongoose`
+- `better-auth`, `@better-auth/mongo-adapter`, `bcryptjs`, `jsonwebtoken`
+- `stripe`, `sslcommerz-lts`
+- `@google/generative-ai`
 
-- `npm run dev` ? `tsx watch src/server.ts`
-- `npm run build` ? `tsc -p tsconfig.build.json`
-- `npm run start` ? `node dist/server.js`
-- `npm run typecheck` ? `tsc --noEmit`
+### Dev Dependencies
+- `typescript`, `tsx`
+- `@types/node`, `@types/express`, `@types/cors`, `@types/cookie-parser`, `@types/bcryptjs`, `@types/jsonwebtoken`
+
+## Available Scripts
+
+| Script | Command | Description |
+| --- | --- | --- |
+| `dev` | `tsx watch src/server.ts` | Run development server with watch mode |
+| `typecheck` | `tsc --noEmit` | Run TypeScript type checking |
+| `build` | `tsc -p tsconfig.build.json` | Compile TypeScript to `dist/` |
+| `start` | `node dist/server.js` | Start production server |
 
 ## Environment Variables
 
-Create a `.env` file in the server root with the following variable names (never commit actual secret values):
+Create a `.env` file in the root of `greenbasket-server`:
 
-- `PORT`
-- `NODE_ENV`
-- `MONGODB_URI`
-- `BETTER_AUTH_SECRET`
-- `BETTER_AUTH_URL`
-- `BETTER_AUTH_TRUSTED_ORIGINS`
-- `CLIENT_URL`
-- `SERVER_URL`
-- `GOOGLE_CLIENT_ID`
-- `GOOGLE_CLIENT_SECRET`
-- `STRIPE_SECRET_KEY`
-- `GEMINI_API_KEY`
-- `GEMINI_API_MODEL`
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=your_mongodb_connection_string
+BETTER_AUTH_SECRET=your_random_secret
+BETTER_AUTH_URL=http://localhost:5000
+BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:3000
+CLIENT_URL=http://localhost:3000
+SERVER_URL=http://localhost:5000
+GOOGLE_CLIENT_ID=your_google_oauth_client_id
+GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret
+STRIPE_SECRET_KEY=your_stripe_secret_key
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_API_MODEL=your_gemini_model_name
+```
 
-## npm Packages Used
+> In production (Render), set `NODE_ENV=production`, update `BETTER_AUTH_URL` and `SERVER_URL` to your live Render URL, update `CLIENT_URL` and `BETTER_AUTH_TRUSTED_ORIGINS` to your live Vercel URL (comma-separated if multiple), and add the production redirect URI (`https://<your-render-url>/api/auth/callback/google`) in Google Cloud Console.
 
-### Dependencies
+## Local Setup
 
-- `@better-auth/mongo-adapter` (^1.7.30)
-- `@google/generative-ai` (^0.24.1)
-- `bcryptjs` (^3.0.3)
-- `better-auth` (^1.7.30)
-- `cookie-parser` (^1.4.7)
-- `cors` (^2.8.6)
-- `dotenv` (^18.0.10)
-- `express` (^5.3.0)
-- `jsonwebtoken` (^9.0.3)
-- `mongodb` (^7.10.1)
-- `mongoose` (^9.13.6)
-- `sslcommerz-lts` (^1.2.0)
-- `stripe` (^23.3.0)
-- `zod` (^4.6.7)
+```bash
+git clone [https://github.com/shimlatjahan/greenbasket-server.git](https://github.com/shimlatjahan/greenbasket-server.git)
+cd greenbasket-server
+npm install
+# Create .env with the variables listed above
+npm run dev
+```
 
-### Dev Dependencies
+Build and start in production:
 
-- `@types/bcryptjs` (^2.4.6)
-- `@types/cookie-parser` (^1.4.10)
-- `@types/cors` (^2.8.19)
-- `@types/express` (^5.0.6)
-- `@types/jsonwebtoken` (^9.0.10)
-- `@types/node` (^26.6.12)
-- `tsx` (^4.23.16)
-- `typescript` (^7.0.2)
+```bash
+npm run build
+npm run start
+```
