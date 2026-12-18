@@ -4,8 +4,8 @@ Backend REST API and authentication server for **GreenBasket**, built with Expre
 
 ## Links
 
-- **Live API (Server):** `<UPDATE_WITH_RENDER_LIVE_URL>`
-- **Live Site (Client):** `<UPDATE_WITH_VERCEL_LIVE_URL>`
+- **Live API (Server):** https://greenbasket-server-orcin.vercel.app
+- **Live Site (Client):** https://greenbasket-client-seven.vercel.app
 - **Server Repository:** https://github.com/shimlatjahan/greenbasket-server
 - **Client Repository:** https://github.com/shimlatjahan/greenbasket-client
 
@@ -71,12 +71,12 @@ GEMINI_API_KEY=your_gemini_api_key
 GEMINI_API_MODEL=your_gemini_model_name
 ```
 
-> In production (Render), set `NODE_ENV=production`, update `BETTER_AUTH_URL` and `SERVER_URL` to your live Render URL, update `CLIENT_URL` and `BETTER_AUTH_TRUSTED_ORIGINS` to your live Vercel URL (comma-separated if multiple), and add the production redirect URI (`https://<your-render-url>/api/auth/callback/google`) in Google Cloud Console.
+> In production (Vercel), set `NODE_ENV=production`, update `BETTER_AUTH_URL` and `SERVER_URL` to your live Vercel server URL, update `CLIENT_URL` and `BETTER_AUTH_TRUSTED_ORIGINS` to your live Vercel URL (comma-separated if multiple), and add the production redirect URI (`https://<your-vercel-server-url>/api/auth/callback/google`) in Google Cloud Console.
 
 ## Local Setup
 
 ```bash
-git clone [https://github.com/shimlatjahan/greenbasket-server.git](https://github.com/shimlatjahan/greenbasket-server.git)
+git clone https://github.com/shimlatjahan/greenbasket-server.git
 cd greenbasket-server
 npm install
 # Create .env with the variables listed above
