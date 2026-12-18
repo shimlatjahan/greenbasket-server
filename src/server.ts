@@ -10,15 +10,22 @@ import { notFoundHandler, globalErrorHandler } from './middlewares/error.middlew
 
 const app = express();
 
+// Trust reverse proxy headers in production deployments (required for secure cookies)
+app.set('trust proxy', 1);
+
+const allowedOrigins = env.BETTER_AUTH_TRUSTED_ORIGINS.split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: env.BETTER_AUTH_TRUSTED_ORIGINS.split(',').map((o) => o.trim()),
+    origin: allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   })
 );
 
-// Better Auth রাউট (অবশ্যই express.json()-এর আগে রাখতে হবে)
+// Mount Better Auth handler before express.json()
 app.all('/api/auth/*splat', toNodeHandler(auth));
 
 app.use(express.json());
@@ -29,9 +36,18 @@ app.get('/', (_req, res) => {
   res.json({ success: true, message: `GreenBasket API running on port ${env.PORT}` });
 });
 
+app.get('/health', (_req, res) => {
+  res.json({
+    success: true,
+    status: 'ok',
+    uptime: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.use('/api/v1', apiRoutes);
 
-// 404 ও Global Error Handler (অবশ্যই সব রাউটের শেষে থাকবে)
+// 404 and global error handlers (keep after all routes)
 app.use(notFoundHandler);
 app.use(globalErrorHandler);
 
